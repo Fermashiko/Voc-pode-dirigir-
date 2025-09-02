@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verificador de Habilitação 2077 v2</title>
+    <style>
+        /* Importando uma fonte futurista do Google Fonts */
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap' );
+
+        /* Estilos Globais */
+        body {
+            font-family: 'Orbitron', sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: #fff;
+            background: linear-gradient(-45deg, #4b0082, #8a2be2, #ff00ff, #c71585);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            overflow: hidden;
+        }
+
+        /* Animação do fundo em gradiente */
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Container principal com efeito de vidro (glassmorphism) */
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 40px;
+            text-align: center;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            animation: fadeIn 1s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Estilo do título e subtítulo */
+        h1 {
+            font-size: 2.5em;
+            text-shadow: 0 0 10px #ff00ff, 0 0 20px #ff00ff, 0 0 30px #fff;
+            margin-bottom: 10px;
+        }
+
+        p {
+            font-size: 1.1em;
+            color: #e0e0e0;
+            text-shadow: 0 0 5px #000;
+        }
+
+        /* Estilo dos campos de entrada e botões */
+        .input-group, .button-group {
+            margin-top: 30px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+            text-shadow: 0 0 7px #c71585;
+        }
+
+        input[type="number"] {
+            width: 80%;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #8a2be2;
+            background: rgba(0, 0, 0, 0.5);
+            color: #fff;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2em;
+            text-align: center;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        input[type="number"]:focus {
+            border-color: #ff00ff;
+            box-shadow: 0 0 15px #ff00ff;
+        }
+
+        button {
+            padding: 15px 30px;
+            margin: 10px;
+            border: 2px solid #ff00ff;
+            border-radius: 10px;
+            background: transparent;
+            color: #fff;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-shadow: 0 0 5px #ff00ff;
+        }
+
+        button:hover {
+            background: #ff00ff;
+            color: #000;
+            box-shadow: 0 0 20px #ff00ff;
+        }
+
+        /* Classe para esconder elementos */
+        .hidden {
+            display: none;
+        }
+
+        /* --- NOVOS ESTILOS PARA LOADING --- */
+        #secaoLoading .loader {
+            width: 80px;
+            height: 80px;
+            border: 5px solid #fff;
+            border-top-color: #ff00ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        /* --- FIM DOS NOVOS ESTILOS --- */
+
+        /* Estilo da mensagem de resultado */
+        #resultado {
+            margin-top: 30px;
+            font-size: 1.4em;
+            font-weight: bold;
+            padding: 20px;
+            border-radius: 10px;
+            animation: resultFadeIn 0.5s ease-out;
+        }
+
+        @keyframes resultFadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cores específicas para cada tipo de resultado */
+        .pode-dirigir { background-color: rgba(0, 255, 127, 0.2); border: 1px solid #00ff7f; text-shadow: 0 0 10px #00ff7f; }
+        .precisa-carteira { background-color: rgba(255, 255, 0, 0.2); border: 1px solid #ffff00; text-shadow: 0 0 10px #ffff00; }
+        .nao-pode-dirigir { background-color: rgba(255, 0, 0, 0.2); border: 1px solid #ff0000; text-shadow: 0 0 10px #ff0000; }
+    </style>
+</head>
+<body>
+
+    <!-- Sons que serão usados no script -->
+    <audio id="somClick" src="https://cdn.freesound.org/previews/253/253886_4486188-lq.mp3" preload="auto"></audio>
+    <audio id="somConfirm" src="https://cdn.freesound.org/previews/505/505623_9886729-lq.mp3" preload="auto"></audio>
+
+    <div class="container">
+        <!-- Seção 1: Pergunta a idade -->
+        <div id="perguntaIdade">
+            <h1>Acesso Restrito</h1>
+            <p>Insira sua idade para verificação de permissão.</p>
+            <div class="input-group">
+                <label for="idade">Sua Idade:</label>
+                <input type="number" id="idade" placeholder="Digite aqui" min="1">
+            </div>
+            <div class="button-group">
+                <button onclick="processarIdade( )">Verificar</button>
+            </div>
+        </div>
+
+        <!-- Seção 2: Pergunta sobre a carteira -->
+        <div id="perguntaCarteira" class="hidden">
+            <h1>Verificação de Documento</h1>
+            <p>Você possui uma carteira de motorista válida?</p>
+            <div class="button-group">
+                <button onclick="verificarHabilitacao('sim')">Sim, possuo</button>
+                <button onclick="verificarHabilitacao('não')">Ainda não</button>
+            </div>
+        </div>
+
+        <!-- NOVA SEÇÃO: Animação de Loading -->
+        <div id="secaoLoading" class="hidden">
+            <h1>Processando...</h1>
+            <p>Analisando dados biométricos e de sistema.</p>
+            <div class="loader"></div>
+        </div>
+
+        <!-- Seção 4: Exibe o resultado final -->
+        <div id="secaoResultado" class="hidden">
+            <h1>Status da Permissão</h1>
+            <div id="resultado"></div>
+            <div class="button-group">
+                <button onclick="reiniciar()">Verificar Novamente</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let idadeUsuario;
+
+        // Elementos da página
+        const secaoIdade = document.getElementById('perguntaIdade');
+        const secaoCarteira = document.getElementById('perguntaCarteira');
+        const secaoLoading = document.getElementById('secaoLoading'); // Novo
+        const secaoResultado = document.getElementById('secaoResultado');
+        const campoIdade = document.getElementById('idade');
+        const divResultado = document.getElementById('resultado');
+
+        // Elementos de áudio
+        const somClick = document.getElementById('somClick');
+        const somConfirm = document.getElementById('somConfirm');
+
+        // Função para tocar sons
+        function tocarSom(som) {
+            som.currentTime = 0; // Reinicia o som caso já esteja tocando
+            som.play();
+        }
+
+        function processarIdade() {
+            tocarSom(somClick);
+            idadeUsuario = parseInt(campoIdade.value);
+
+            if (isNaN(idadeUsuario) || idadeUsuario <= 0) {
+                alert("Por favor, insira uma idade válida.");
+                return;
+            }
+
+            // Esconde a seção atual e mostra o loading
+            secaoIdade.classList.add('hidden');
+            secaoLoading.classList.remove('hidden');
+
+            // Simula um tempo de processamento
+            setTimeout(() => {
+                secaoLoading.classList.add('hidden'); // Esconde o loading
+                if (idadeUsuario < 18) {
+                    mostrarResultado("Você é menor de idade e não pode dirigir.", "nao-pode-dirigir");
+                } else {
+                    secaoCarteira.classList.remove('hidden'); // Mostra a próxima pergunta
+                }
+            }, 1500); // 1.5 segundos
+        }
+
+        function verificarHabilitacao(respostaCarteira) {
+            tocarSom(somClick);
+            
+            // Esconde a seção atual e mostra o loading
+            secaoCarteira.classList.add('hidden');
+            secaoLoading.classList.remove('hidden');
+
+            // Simula um tempo de processamento
+            setTimeout(() => {
+                secaoLoading.classList.add('hidden'); // Esconde o loading
+                if (idadeUsuario >= 18 && respostaCarteira === 'sim') {
+                    mostrarResultado("Acesso Liberado. Você pode dirigir.", "pode-dirigir");
+                } else {
+                    mostrarResultado("Você é maior de idade, mas precisa de uma carteira para dirigir.", "precisa-carteira");
+                }
+            }, 1500); // 1.5 segundos
+        }
+
+        function mostrarResultado(mensagem, classeCss) {
+            tocarSom(somConfirm); // Toca o som de confirmação
+            
+            divResultado.textContent = mensagem;
+            divResultado.className = '';
+            divResultado.classList.add(classeCss);
+
+            secaoResultado.classList.remove('hidden');
+        }
+
+        function reiniciar() {
+            tocarSom(somClick);
+            
+            secaoResultado.classList.add('hidden');
+            campoIdade.value = '';
+            secaoIdade.classList.remove('hidden');
+        }
+    </script>
+
+</body>
+</html>
